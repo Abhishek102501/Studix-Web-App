@@ -4,8 +4,7 @@ services:
   # =========================================================================
   - type: web
     name: studix-backend
-    runtime: node
-    plan: free
+    runtime: static
     rootDir: server
     buildCommand: npm install
     startCommand: npm start
