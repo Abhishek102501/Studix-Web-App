@@ -5,8 +5,8 @@ import { LoginForm } from '@/components/auth/LoginForm';
 import { SignUpForm } from '@/components/auth/SignUpForm';
 import GradientBlinds from '@/components/ui/GradientBlinds';
 import Lightning from '@/components/ui/Lightning';
-import { 
-  Copy, ClipboardPaste, Trash2, 
+import {
+  Copy, ClipboardPaste, Trash2,
   Edit2, SmilePlus, PhoneCall, Settings, Search, FilePlus, ChevronDown, CheckCheck,
   Bold, Italic, List, Table, Image, HelpCircle, Bot, Zap, LogIn, Reply, RefreshCw
 } from 'lucide-react';
@@ -20,8 +20,10 @@ import ExploreDialog from '@/components/explore/ExploreDialog';
 import { useUsersStore } from '@/store/usersStore';
 import { startGlobalRoomsListener } from '@/realtime/globalRoomsListener';
 import { useEffect } from 'react';
+
 const Dashboard = lazy(() => import('@/components/Dashboard').then(module => ({ default: module.Dashboard })));
 const StudyRoom = lazy(() => import('@/components/room/StudyRoom').then(module => ({ default: module.StudyRoom })));
+
 import { Routes, Route, useNavigate, useParams, Navigate } from 'react-router-dom';
 import RecentRooms from '@/pages/RecentRooms';
 import AllRooms from '@/pages/AllRooms';
@@ -29,6 +31,7 @@ import AllRooms from '@/pages/AllRooms';
 function RoomRouteWrapper() {
   const { id } = useParams();
   const navigate = useNavigate();
+
   return (
     <Suspense fallback={<LoadingScreen />}>
       <StudyRoom key={id} roomId={id} onLeave={() => navigate('/')} />
@@ -84,15 +87,27 @@ function AppContent() {
   const navigate = useNavigate();
 
   const initUsersStore = useUsersStore(state => state.initStore);
-  useEffect(() => {
-    const unsub = initUsersStore();
-    return () => { if (typeof unsub === 'function') unsub(); }
-  }, [initUsersStore]);
 
   useEffect(() => {
+    const unsub = initUsersStore();
+
+    return () => {
+      if (typeof unsub === 'function') unsub();
+    };
+  }, [initUsersStore]);
+
+  // Start the global rooms listener only after Firebase authentication is ready.
+  useEffect(() => {
+    if (loading || !user) return;
+
     const unsubRooms = startGlobalRoomsListener();
-    return () => { if (typeof unsubRooms === 'function') unsubRooms(); };
-  }, []);
+
+    return () => {
+      if (typeof unsubRooms === 'function') {
+        unsubRooms();
+      }
+    };
+  }, [loading, user?.uid]);
 
   if (loading) {
     return <LoadingScreen />;
@@ -106,7 +121,7 @@ function AppContent() {
           <div className="absolute bottom-[-10%] right-[-10%] w-[50%] h-[50%] rounded-full bg-indigo-600/10 blur-[120px]" />
         </div>
 
-        <motion.div 
+        <motion.div
           className="absolute inset-0 flex flex-col lg:flex-row w-full h-full z-10"
           initial={false}
           animate={{
@@ -114,11 +129,11 @@ function AppContent() {
           }}
           transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
         >
-          <motion.div 
+          <motion.div
             layout
             transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
             className="hidden lg:flex w-full lg:w-1/2 relative flex-col justify-between p-12 lg:p-20 overflow-hidden bg-[#070514] z-20 flex-shrink-0"
-            style={{ 
+            style={{
               borderRight: isLogin ? '1px solid var(--border)' : 'none',
               borderLeft: !isLogin ? '1px solid var(--border)' : 'none'
             }}
@@ -126,7 +141,7 @@ function AppContent() {
             <div className="absolute inset-0 z-0 opacity-80 mix-blend-screen transition-all duration-1000">
               <AnimatePresence mode="wait">
                 {isLogin ? (
-                  <motion.div 
+                  <motion.div
                     key="blinds"
                     initial={{ opacity: 0 }}
                     animate={{ opacity: 1 }}
@@ -149,7 +164,7 @@ function AppContent() {
                     />
                   </motion.div>
                 ) : (
-                  <motion.div 
+                  <motion.div
                     key="lightning"
                     initial={{ opacity: 0 }}
                     animate={{ opacity: 1 }}
@@ -157,18 +172,18 @@ function AppContent() {
                     transition={{ duration: 0.5 }}
                     className="absolute inset-0"
                   >
-                     <Lightning hue={250} xOffset={0} speed={1.2} intensity={1.5} size={1.2} />
+                    <Lightning hue={250} xOffset={0} speed={1.2} intensity={1.5} size={1.2} />
                   </motion.div>
                 )}
               </AnimatePresence>
             </div>
-            
+
             <motion.div layout className="relative z-10 flex flex-col justify-between h-full">
               <div className="flex items-center gap-3.5">
                 <StudixLogo size={42} idPrefix="auth-left-logo" />
                 <span className="text-2xl font-bold tracking-tight text-white">Studix</span>
               </div>
-            
+
               <div className="max-w-xl pb-10">
                 <AnimatePresence mode="wait">
                   {isLogin ? (
@@ -180,7 +195,7 @@ function AppContent() {
                       transition={{ duration: 0.4 }}
                     >
                       <h1 className="text-4xl sm:text-5xl font-extrabold text-white tracking-tight mb-5 leading-[1.15]">
-                        Empower your<br/>
+                        Empower your<br />
                         <span className="bg-gradient-to-r from-indigo-400 via-purple-300 to-cyan-400 text-transparent bg-clip-text">
                           collaborative learning.
                         </span>
@@ -198,7 +213,7 @@ function AppContent() {
                       transition={{ duration: 0.4 }}
                     >
                       <h1 className="text-4xl sm:text-5xl font-extrabold text-white tracking-tight mb-5 leading-[1.15]">
-                        Spark your<br/>
+                        Spark your<br />
                         <span className="bg-gradient-to-r from-blue-400 via-indigo-300 to-teal-300 text-transparent bg-clip-text">
                           creative potential.
                         </span>
@@ -214,7 +229,7 @@ function AppContent() {
           </motion.div>
 
           {/* Right Section / Auth Form */}
-          <motion.div 
+          <motion.div
             layout
             transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
             className="w-full lg:w-1/2 p-8 sm:p-12 lg:p-24 relative z-10 bg-transparent flex flex-col flex-shrink-0 overflow-y-auto"
@@ -287,7 +302,7 @@ function LoadingScreen() {
       <div className="absolute inset-0 z-0 overflow-hidden pointer-events-none">
         <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[800px] rounded-full bg-indigo-600/10 dark:bg-indigo-600/10 blur-[120px]" />
       </div>
-      
+
       <div className="relative z-10 flex flex-col items-center justify-center">
         <motion.div
           initial={{ opacity: 0, scale: 0.9 }}
@@ -297,7 +312,7 @@ function LoadingScreen() {
         >
           {/* Logo with gentle pulse and drop-shadow, no bounding box */}
           <motion.div
-            animate={{ 
+            animate={{
               scale: [1, 1.06, 1],
               filter: [
                 "drop-shadow(0 0 15px rgba(99, 102, 241, 0.25))",
@@ -313,7 +328,7 @@ function LoadingScreen() {
 
           {/* App Title */}
           <div className="text-center">
-            <motion.h1 
+            <motion.h1
               className="text-5xl font-extrabold tracking-tight text-transparent bg-clip-text bg-gradient-to-r from-white via-indigo-200 to-white relative inline-block mb-4"
               style={{ backgroundSize: "200% auto" }}
               animate={{ backgroundPosition: ["0% center", "200% center"] }}
@@ -321,7 +336,7 @@ function LoadingScreen() {
             >
               Studix
             </motion.h1>
-            
+
             {/* Loading Indicator */}
             <motion.div
               initial={{ opacity: 0, y: 10 }}
@@ -341,7 +356,6 @@ function LoadingScreen() {
 }
 
 function App() {
-
   const getRadialSourceText = (context, selection) => {
     if (selection) return selection;
     if (!context?.element) return '';
@@ -359,41 +373,41 @@ function App() {
   };
 
   const resolveRadialItems = useCallback((target) => {
-    
     let el = target;
-    
+
     while (el && el !== document.body) {
       if (el.hasAttribute('data-radial-context')) {
         const ctx = el.getAttribute('data-radial-context');
-        
+
         if (ctx === 'message') {
           const isOwn = el.getAttribute('data-message-own') === '1';
           const canDelete = isOwn || el.getAttribute('data-message-can-delete') === '1';
+
           return {
             items: MESSAGE_MENU_ITEMS.filter(item => {
               if (item.id === 'msg-edit') return isOwn;
               if (item.id === 'msg-delete') return canDelete;
               return true;
             }),
-            context: { 
-              type: 'message', 
-              element: el, 
-              isOwn, 
+            context: {
+              type: 'message',
+              element: el,
+              isOwn,
               canDelete,
               messageId: el.getAttribute('data-message-id'),
               text: el.getAttribute('data-radial-text')
             }
           };
         }
-        
+
         if (ctx === 'chat') {
           return { items: CHAT_MENU_ITEMS, context: { type: 'chat', element: el } };
         }
-        
+
         if (ctx === 'notes') {
           return { items: NOTES_MENU_ITEMS, context: { type: 'notes', element: el } };
         }
-        
+
         if (ctx === 'tutor') {
           return { items: TUTOR_MENU_ITEMS, context: { type: 'tutor', element: el } };
         }
@@ -409,11 +423,10 @@ function App() {
   }, []);
 
   const handleRadialAction = useCallback(async (item, context) => {
-    
     const selection = window.getSelection()?.toString();
 
     if (context?.type === 'message' && String(item.id).startsWith('msg-')) {
-      context?.element?.dispatchEvent(new CustomEvent('radial-action', { 
+      context?.element?.dispatchEvent(new CustomEvent('radial-action', {
         detail: { action: item.id },
         bubbles: true,
         composed: true
@@ -427,17 +440,24 @@ function App() {
       case 'chat-copy':
       case 'msg-copy': {
         const textToCopy = getRadialSourceText(context, selection);
+
         if (textToCopy) {
           try {
             await navigator.clipboard.writeText(textToCopy);
             toast.success('Copied to clipboard');
           } catch {
-
             const textArea = document.createElement("textarea");
             textArea.value = textToCopy;
             document.body.appendChild(textArea);
             textArea.select();
-            try { document.execCommand('copy'); toast.success('Copied'); } catch { toast.error('Copy failed'); }
+
+            try {
+              document.execCommand('copy');
+              toast.success('Copied');
+            } catch {
+              toast.error('Copy failed');
+            }
+
             document.body.removeChild(textArea);
           }
         } else {
@@ -445,10 +465,12 @@ function App() {
         }
         break;
       }
+
       case 'glob-paste':
       case 'chat-paste': {
         try {
           const text = await navigator.clipboard.readText();
+
           if (text) {
             document.execCommand('insertText', false, text);
           }
@@ -457,6 +479,7 @@ function App() {
         }
         break;
       }
+
       case 'glob-create':
       case 'glob-join':
       case 'glob-search':
@@ -464,38 +487,41 @@ function App() {
       case 'glob-settings':
       case 'chat-settings':
       case 'tutor-settings': {
-        
-        window.dispatchEvent(new CustomEvent('studix:action', { 
-          detail: { action: item.id } 
+        window.dispatchEvent(new CustomEvent('studix:action', {
+          detail: { action: item.id }
         }));
         break;
       }
+
       case 'chat-scroll': {
         const scrollContainer = context?.element?.querySelector('[data-radix-scroll-area-viewport]') || context?.element;
+
         if (scrollContainer) {
           scrollContainer.scrollTo({ top: 0, behavior: 'smooth' });
         }
         break;
       }
+
       case 'glob-refresh':
         window.location.reload();
         break;
+
       default:
-        
         if (
-          String(item.id).startsWith('note-') || 
-          String(item.id).startsWith('tutor-') || 
-          item.id === 'msg-reply' || 
+          String(item.id).startsWith('note-') ||
+          String(item.id).startsWith('tutor-') ||
+          item.id === 'msg-reply' ||
           item.id === 'msg-react' ||
           item.id === 'chat-read'
         ) {
-          context?.element?.dispatchEvent(new CustomEvent('radial-action', { 
+          context?.element?.dispatchEvent(new CustomEvent('radial-action', {
             detail: { action: item.id },
             bubbles: true,
             composed: true
           }));
           return;
         }
+
         toast.info(`Action: ${item.label}`);
     }
   }, []);
@@ -504,12 +530,12 @@ function App() {
     <AuthProvider>
       <GlobalThemeProvider>
         <TooltipProvider delayDuration={200} skipDelayDuration={100}>
-        <ExploreDialog />
-        <VoiceFloatingPanel />
-        <RadialMenu resolveItems={resolveRadialItems} onSelect={handleRadialAction}>
-          <AppContent />
-        </RadialMenu>
-        <Toaster position="top-center" richColors />
+          <ExploreDialog />
+          <VoiceFloatingPanel />
+          <RadialMenu resolveItems={resolveRadialItems} onSelect={handleRadialAction}>
+            <AppContent />
+          </RadialMenu>
+          <Toaster position="top-center" richColors />
         </TooltipProvider>
       </GlobalThemeProvider>
     </AuthProvider>
@@ -517,4 +543,3 @@ function App() {
 }
 
 export default App;
-

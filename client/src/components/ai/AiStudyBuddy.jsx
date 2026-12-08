@@ -48,7 +48,6 @@ import { toast } from 'sonner';
 import { fetchMessages, fetchNote } from '@/services/api';
 import {
   callGroqApi,
-  isGroqConfigured,
   AI_MODELS,
 } from '@/services/aiService';
 import { MarkdownRenderer } from '@/components/chat/MarkdownRenderer';
@@ -129,8 +128,10 @@ function formatRelativeTime(timestamp) {
   return new Date(timestamp).toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
 }
 
+
 /**
- * Fallback pedagogical response generator
+ * Generate StudyBuddy responses through the secure backend.
+ * Falls back to local tutor responses if the backend is unavailable.
  */
 async function generateExpertResponse(
   userInput,
@@ -139,78 +140,172 @@ async function generateExpertResponse(
   selectedModel,
   signal
 ) {
-  if (isGroqConfigured()) {
-    try {
-      const groqAnswer = await callGroqApi({
-        prompt: userInput,
-        context: roomContext,
-        history: messageHistory,
-        model: selectedModel,
-        signal,
-      });
-
-      if (groqAnswer?.content) {
-        return {
-          content: groqAnswer.content,
-          modelUsed: groqAnswer.modelUsed || selectedModel,
-          actualModel: groqAnswer.actualModel,
-        };
-      }
-      if (typeof groqAnswer === 'string') {
-        return {
-          content: groqAnswer,
-          modelUsed: selectedModel,
-        };
-      }
-    } catch (err) {
-      if (err.name === 'AbortError' || signal?.aborted) {
-        throw new DOMException('AI request aborted', 'AbortError');
-      }
-      console.warn('[AiStudyBuddy] Groq call failed, falling back to local tutor:', err.message);
-    }
+  // Stop immediately if the request was already cancelled.
+  if (signal?.aborted) {
+    throw new DOMException('AI request aborted', 'AbortError');
   }
 
+  try {
+    const groqAnswer = await callGroqApi({
+      prompt: userInput,
+      context: roomContext,
+      history: messageHistory,
+      model: selectedModel,
+      signal,
+    });
+
+    if (groqAnswer?.content) {
+      return {
+        content: groqAnswer.content,
+        modelUsed: groqAnswer.modelUsed || selectedModel,
+        actualModel: groqAnswer.actualModel,
+      };
+    }
+
+    if (typeof groqAnswer === 'string') {
+      return {
+        content: groqAnswer,
+        modelUsed: selectedModel,
+      };
+    }
+  } catch (err) {
+    if (err.name === 'AbortError' || signal?.aborted) {
+      throw new DOMException('AI request aborted', 'AbortError');
+    }
+
+    console.warn(
+      '[AiStudyBuddy] Backend AI call failed, falling back to local tutor:',
+      err.message
+    );
+  }
+
+  // Local fallback when the backend is unavailable.
   return new Promise((resolve, reject) => {
     const delay = 400 + Math.random() * 300;
+
+    let settled = false;
+
+    const cleanup = () => {
+      clearTimeout(timer);
+      signal?.removeEventListener('abort', handleAbort);
+    };
+
+    const handleAbort = () => {
+      if (settled) return;
+
+      settled = true;
+      cleanup();
+
+      reject(new DOMException('AI request aborted', 'AbortError'));
+    };
+
     const timer = setTimeout(() => {
+      if (settled) return;
+
       if (signal?.aborted) {
-        reject(new DOMException('AI request aborted', 'AbortError'));
+        handleAbort();
         return;
       }
 
+      settled = true;
+      cleanup();
+
       const input = userInput.toLowerCase().trim();
       const hasContext = roomContext && roomContext.length > 0;
+
       const contextRef = hasContext
-        ? `\n\n---\n*Context from your study room has been referenced for this session.*`
+        ? '\n\n---\n*Context from your study room has been referenced for this session.*'
         : '';
 
       let text = '';
-      if (/^(hi+|hello+|hey+|yo+|sup|howdy|good\s*(morning|afternoon|evening)|what'?s\s*up)\b/i.test(input) || input.length <= 3) {
-        text = `### Welcome to StudyBuddy\n\nI'm your **StudyBuddy AI** mentor on Studix. What topic, concept, or code are we mastering today?\n\n- **Concept Breakdown:** *"Explain how async/await works under the hood"*\n- **Debugging Code:** *"Why is my recursive function causing a stack overflow?"*\n- **Practice Quiz:** *"Quiz me on operating system thread scheduling"*\n- **Study Strategy:** *"Best way to memorize data structures for interviews"*\n\nType a question below or choose an accelerator chip to begin.${contextRef}`;
-      } else if (input.includes('quiz') || input.includes('test me')) {
-        text = `### Knowledge Check\n\nLet's test your understanding with active recall:\n\n**1.** What is the key difference between a stack and a queue?\n**2.** Explain the average and worst-case time complexity of binary search.\n**3.** What does "DRY" stand for in software engineering, and why does it matter?\n**4.** What is the difference between synchronous and asynchronous execution?\n**5.** In database design, what is the primary purpose of indexing?\n\n---\n\n### Answers & Explanations\n1. **Stack** = LIFO (Last In, First Out); **Queue** = FIFO (First In, First Out).\n2. **O(log n)** — it divides the search space in half at each iteration.\n3. **Don't Repeat Yourself** — eliminates duplicate logic and reduces maintenance bugs.\n4. **Synchronous** blocks execution; **asynchronous** allows other tasks to proceed.\n5. **Indexing** creates a fast lookup structure (e.g. B-Tree) to avoid full scans.${contextRef}`;
-      } else if (input.includes('code') || input.includes('debug') || input.includes('error') || input.includes('bug')) {
-        text = `### Code & Debugging Assistant\n\n1. **Stack Trace Isolation:** Pinpoint the exact line number where the anomaly originates.\n2. **State Inspection:** Verify variable types and nullability before dereferencing properties.\n3. **Boundary Verification:** Test arrays for out-of-bound indices and asynchronous race conditions.\n\n\`\`\`javascript\nif (!data || typeof data !== 'object') {\n  console.warn('Received invalid payload:', data);\n  return fallbackValue;\n}\n\`\`\`\n\nShare your exact code snippet and error message, and we'll analyze it step-by-step.${contextRef}`;
+
+      if (
+        /^(hi+|hello+|hey+|yo|sup|howdy|good\s*(morning|afternoon|evening)|what'?s\s*up)\b/i.test(input) ||
+        input.length <= 3
+      ) {
+        text = `### Welcome to StudyBuddy
+
+I'm your **StudyBuddy AI** mentor on Studix. What topic, concept, or code are we mastering today?
+
+- **Concept Breakdown:** *"Explain how async/await works under the hood"*
+- **Debugging Code:** *"Why is my recursive function causing a stack overflow?"*
+- **Practice Quiz:** *"Quiz me on operating system thread scheduling"*
+- **Study Strategy:** *"Best way to memorize data structures for interviews"*
+
+Type a question below or choose an accelerator chip to begin.${contextRef}`;
+      } else if (
+        input.includes('quiz') ||
+        input.includes('test me')
+      ) {
+        text = `### Knowledge Check
+
+Let's test your understanding with active recall:
+
+**1.** What is the key difference between a stack and a queue?
+**2.** Explain the average and worst-case time complexity of binary search.
+**3.** What does "DRY" stand for in software engineering, and why does it matter?
+**4.** What is the difference between synchronous and asynchronous execution?
+**5.** In database design, what is the primary purpose of indexing?
+
+---
+
+### Answers & Explanations
+
+1. **Stack** = LIFO (Last In, First Out); **Queue** = FIFO (First In, First Out).
+2. **O(log n)** — it divides the search space in half at each iteration.
+3. **Don't Repeat Yourself** — eliminates duplicate logic and reduces maintenance bugs.
+4. **Synchronous** blocks execution; **asynchronous** allows other tasks to proceed.
+5. **Indexing** creates a fast lookup structure (e.g. B-Tree) to avoid full scans.${contextRef}`;
+      } else if (
+        input.includes('code') ||
+        input.includes('debug') ||
+        input.includes('error') ||
+        input.includes('bug')
+      ) {
+        text = `### Code & Debugging Assistant
+
+1. **Stack Trace Isolation:** Pinpoint the exact line number where the anomaly originates.
+2. **State Inspection:** Verify variable types and nullability before dereferencing properties.
+3. **Boundary Verification:** Test arrays for out-of-bound indices and asynchronous race conditions.
+
+\`\`\`javascript
+if (!data || typeof data !== 'object') {
+  console.warn('Received invalid payload:', data);
+  return fallbackValue;
+}
+\`\`\`
+
+Share your exact code snippet and error message, and we'll analyze it step-by-step.${contextRef}`;
       } else {
         const topic = userInput.trim();
-        text = `### Study Insight: ${topic}\n\n**1. Core Intuition:**\nAt its foundation, **${topic}** provides a predictable pattern to manage logic and structure cleanly.\n\n**2. Principles to Master:**\n- **Clarify the Problem:** Understand what difficulty exists without this concept.\n- **Trace the Mechanics:** Deconstruct complex mechanisms into bite-sized sequential stages.\n- **Test Edge Cases:** Evaluate behavior with zero, null, or extreme values.\n\nWhat aspect would you like to explore next? You can ask for a code example, a practice quiz, or a simplified analogy.${contextRef}`;
+
+        text = `### Study Insight: ${topic}
+
+**1. Core Intuition:**
+At its foundation, **${topic}** provides a predictable pattern to manage logic and structure cleanly.
+
+**2. Principles to Master:**
+- **Clarify the Problem:** Understand what difficulty exists without this concept.
+- **Trace the Mechanics:** Deconstruct complex mechanisms into bite-sized sequential stages.
+- **Test Edge Cases:** Evaluate behavior with zero, null, or extreme values.
+
+What aspect would you like to explore next? You can ask for a code example, a practice quiz, or a simplified analogy.${contextRef}`;
       }
 
       resolve({
         content: text,
-        modelUsed: selectedModel === 'auto' ? 'llama-3.3-70b-versatile' : selectedModel,
+        modelUsed:
+          selectedModel === 'auto'
+            ? 'llama-3.3-70b-versatile'
+            : selectedModel,
       });
     }, delay);
 
-    signal?.addEventListener('abort', () => {
-      clearTimeout(timer);
-      reject(new DOMException('AI request aborted', 'AbortError'));
-    }, { once: true });
+    signal?.addEventListener('abort', handleAbort, { once: true });
 
-    setTimeout(() => {
-      clearTimeout(timer);
-      reject(new Error('AI response timed out'));
-    }, AI_TIMEOUT_MS);
+    if (signal?.aborted) {
+      handleAbort();
+    }
   });
 }
 

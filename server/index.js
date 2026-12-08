@@ -16,6 +16,7 @@ const notesRouter    = require('./routes/notes');
 const roomsRouter    = require('./routes/rooms');
 const usersRouter    = require('./routes/users');
 
+const aiRouter       = require('./routes/ai');
 const PORT          = process.env.PORT          || 4000;
 const CLIENT_ORIGIN = process.env.CLIENT_ORIGIN || 'http://localhost:5173';
 
@@ -65,6 +66,8 @@ app.use('/api/messages', messagesRouter);
 app.use('/api/notes',    notesRouter);
 app.use('/api/rooms',    roomsRouter);
 app.use('/api/users',    usersRouter);
+
+app.use('/api/ai', aiRouter);
 
 // Serve frontend React SPA if client build exists (compatible with Express 5)
 const clientDistPath = path.resolve(__dirname, '../client/dist');
