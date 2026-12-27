@@ -24,7 +24,7 @@
 
 <br/>
 
-🌐 **[Live Demo](https://studix-web-app.onrender.com/)**
+🌐 **[Live Demo](https://studix-frontend.onrender.com/)**
 
 <br/>
 
@@ -76,7 +76,7 @@ The platform combines the **MERN ecosystem with real-time communication technolo
 
 ### 🌐 Live Application
 
-https://studix-web-app.onrender.com/
+https://studix-frontend.onrender.com/
 
 ### 💻 GitHub Repository
 
