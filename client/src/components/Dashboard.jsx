@@ -36,7 +36,7 @@ export function Dashboard({ onEnterRoom, children }) {
   return (
     <div className="flex h-screen bg-background text-foreground overflow-hidden font-sans select-none transition-colors duration-300">
       <div 
-        className="flex-shrink-0 flex relative z-20 bg-sidebar border-r border-border transition-colors duration-300" 
+        className="hidden md:flex flex-shrink-0 relative z-20 bg-sidebar border-r border-border transition-colors duration-300" 
         style={{ width: `${sidebarWidth}px`, transition: isDragging ? 'none' : 'width 0.1s ease-out, background-color 0.3s, border-color 0.3s' }}
       >
         <Sidebar onSelectRoom={onEnterRoom} />
