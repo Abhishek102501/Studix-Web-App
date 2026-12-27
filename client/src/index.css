@@ -730,3 +730,13 @@ textarea:focus-visible {
     break-inside: avoid;
   }
 }
+
+/* Mobile responsiveness: prevent fixed sidebar crushing content */
+html, body, #root { max-width: 100%; overflow-x: hidden; }
+@media (max-width: 768px) {
+  aside, [class*="sidebar"], [class*="Sidebar"] { width: 72px !important; min-width: 72px !important; }
+  aside span, aside p, [class*="sidebar"] span { display: none !important; }
+  main, [class*="content"], [class*="Content"] { margin-left: 72px !important; width: calc(100% - 72px) !important; max-width: calc(100% - 72px) !important; }
+  h1 { font-size: 1.75rem !important; line-height: 1.2 !important; }
+  img, video { max-width: 100% !important; height: auto; }
+}
