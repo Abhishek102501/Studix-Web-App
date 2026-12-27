@@ -731,17 +731,40 @@ textarea:focus-visible {
   }
 }
 
-/* Mobile responsiveness: prevent fixed sidebar crushing content */
-html, body, #root { max-width: 100%; overflow-x: hidden; }
-@media (max-width: 768px) {
-  aside, [class*="sidebar"], [class*="Sidebar"] { width: 72px !important; min-width: 72px !important; }
-  aside span, aside p, [class*="sidebar"] span { display: none !important; }
-  main, [class*="content"], [class*="Content"] { margin-left: 72px !important; width: calc(100% - 72px) !important; max-width: calc(100% - 72px) !important; }
-  h1 { font-size: 1.75rem !important; line-height: 1.2 !important; }
-  img, video { max-width: 100% !important; height: auto; }
-}
 
-@media (max-width: 640px) {
-  button { white-space: normal !important; }
-  .flex:has(> button) { flex-wrap: wrap !important; }
+/* ===== Studix responsive system (mobile-first) ===== */
+*,*::before,*::after{box-sizing:border-box}
+html,body,#root{max-width:100%;overflow-x:clip}
+body{min-height:100dvh}
+img,video,canvas,svg{max-width:100%}
+img,video{height:auto}
+button,a,input,select,textarea{touch-action:manipulation}
+@media (max-width:767px){
+  button,[role="button"]{min-height:44px}
+  input,select,textarea{font-size:16px !important;max-width:100%}
+  h1{font-size:clamp(1.75rem,8vw,2.5rem) !important;line-height:1.15 !important}
+  h2{font-size:clamp(1.25rem,5.5vw,1.75rem);line-height:1.25}
+  table{display:block;max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}
+  pre,code{max-width:100%;overflow-x:auto;white-space:pre-wrap;word-break:break-word}
+  /* TipTap / ProseMirror */
+  .ProseMirror{max-width:100% !important;overflow-wrap:anywhere}
+  .ProseMirror table{display:table;overflow-x:auto}
+  .ProseMirror img{max-width:100% !important;height:auto}
+  /* Radix dialogs/popovers */
+  [role="dialog"],[data-radix-popper-content-wrapper]{max-width:calc(100vw - 24px) !important}
+  [role="dialog"]{max-height:calc(100dvh - 24px);overflow-y:auto}
+  /* Recharts */
+  .recharts-wrapper,.recharts-surface{max-width:100% !important}
+  .recharts-legend-wrapper{max-width:100%;overflow-x:auto}
+  /* generic grids stack */
+  .grid{max-width:100%}
+}
+@media (max-width:430px){
+  .recharts-cartesian-axis-tick text{font-size:10px}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms !important;transition-duration:.01ms !important;scroll-behavior:auto !important}
+}
+@supports (padding:env(safe-area-inset-bottom)){
+  body{padding-bottom:env(safe-area-inset-bottom)}
 }

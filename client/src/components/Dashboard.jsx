@@ -1,6 +1,6 @@
-import { useRef } from 'react';
+import { useRef, useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
-import { LogOut } from 'lucide-react';
+import { LogOut, Menu, X } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
 import { useGlobalTheme } from '@/hooks/useGlobalTheme';
 import { Sidebar } from '@/components/Sidebar';
@@ -26,6 +26,8 @@ export function Dashboard({ onEnterRoom, children }) {
   const { user, logout } = useAuth();
   const { theme } = useGlobalTheme();
   const scrollRef = useRef(null);
+  const [drawerOpen, setDrawerOpen] = useState(false);
+  useEffect(()=>{ document.body.style.overflow = drawerOpen ? 'hidden' : ''; return ()=>{document.body.style.overflow='';}; },[drawerOpen]);
 
   const { width: sidebarWidth, isDragging, startDragging } = useResizable({
     initialWidth: 260,
@@ -34,7 +36,7 @@ export function Dashboard({ onEnterRoom, children }) {
   });
 
   return (
-    <div className="flex h-screen bg-background text-foreground overflow-hidden font-sans select-none transition-colors duration-300">
+    <div className="flex h-[100dvh] bg-background text-foreground overflow-hidden font-sans select-none transition-colors duration-300">
       <div 
         className="hidden md:flex flex-shrink-0 relative z-20 bg-sidebar border-r border-border transition-colors duration-300" 
         style={{ width: `${sidebarWidth}px`, transition: isDragging ? 'none' : 'width 0.1s ease-out, background-color 0.3s, border-color 0.3s' }}
@@ -50,6 +52,12 @@ export function Dashboard({ onEnterRoom, children }) {
         </div>
       </div>
 
+      {drawerOpen && <button aria-label="Close navigation" className="fixed inset-0 z-40 bg-black/60 backdrop-blur-sm md:hidden" onClick={()=>setDrawerOpen(false)} />}
+      <div className={`fixed inset-y-0 left-0 z-50 w-[min(85vw,320px)] bg-sidebar border-r border-border transition-transform duration-300 md:hidden ${drawerOpen ? 'translate-x-0' : '-translate-x-full'}`} role="dialog" aria-modal="true" aria-label="Navigation">
+        <button aria-label="Close menu" className="absolute right-3 top-3 z-10 grid h-11 w-11 place-items-center rounded-full border border-border" onClick={()=>setDrawerOpen(false)}><X size={20}/></button>
+        <Sidebar onSelectRoom={(r)=>{setDrawerOpen(false); onEnterRoom?.(r);}} />
+      </div>
+
       <main className={`flex-1 flex flex-col relative overflow-hidden transition-colors duration-300 ${theme === 'brand' ? 'bg-brand-gradient' : 'bg-background'}`}>
         <div className="absolute w-full h-full inset-0 z-0 overflow-hidden pointer-events-none">
           <div className="absolute top-0 right-0 w-[800px] h-[800px] bg-purple-500/10 blur-[130px] rounded-full pointer-events-none -translate-y-1/3 translate-x-1/3 transition-opacity duration-300" />
@@ -57,8 +65,8 @@ export function Dashboard({ onEnterRoom, children }) {
           <div className="absolute top-1/2 right-1/4 w-[400px] h-[400px] bg-fuchsia-500/10 blur-[100px] rounded-full pointer-events-none -translate-y-1/2 transition-opacity duration-300" />
         </div>
 
-        <header className="h-20 flex items-center justify-between px-8 z-10 sticky top-0 bg-background/40 backdrop-blur-2xl border-b border-border transition-colors duration-300">
-          <div className="flex-1 flex items-center" />
+        <header className="min-h-16 sm:h-20 flex items-center justify-between gap-3 px-4 sm:px-8 py-2 z-10 sticky top-0 bg-background/40 backdrop-blur-2xl border-b border-border transition-colors duration-300">
+          <div className="flex-1 flex items-center"><button aria-label="Open navigation menu" aria-expanded={drawerOpen} className="grid h-11 w-11 place-items-center rounded-full border border-border md:hidden" onClick={()=>setDrawerOpen(true)}><Menu size={20}/></button></div>
 
           <div className="flex items-center gap-4 flex-1 justify-end">
             <ThemeTogglerButton 
@@ -110,14 +118,14 @@ export function Dashboard({ onEnterRoom, children }) {
                     ? 'border-indigo-900/40 bg-gradient-to-b from-[#1b1238] to-[#0a0515] shadow-[0_20px_60px_-15px_rgba(99,102,241,0.25)]' 
                     : 'border-[#7876c566]/30 bg-zinc-950/80'
                 }`}>
-                  <div className="relative z-10 mx-auto w-full max-w-2xl pt-14 pb-4 px-6">
-                    <div className="text-center text-3xl font-semibold">
+                  <div className="relative z-10 mx-auto w-full max-w-2xl pt-10 sm:pt-14 pb-4 px-4 sm:px-6">
+                    <div className="text-center text-[clamp(1.5rem,6vw,2.25rem)] leading-tight font-semibold break-words">
                       <span className={theme === 'light' ? 'text-indigo-300/90' : 'text-indigo-300'}>Collaborate with peers.</span>
                       <br />
                       <span className="text-white">Study smarter together.</span>
                     </div>
 
-                    <div className="mt-10 flex items-center justify-center gap-5">
+                    <div className="mt-8 sm:mt-10 flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-3 sm:gap-5 [&>*]:w-full sm:[&>*]:w-auto">
                       <JoinRoom onRoomJoined={onEnterRoom} />
                       <CreateRoom onRoomCreated={onEnterRoom} />
                     </div>
