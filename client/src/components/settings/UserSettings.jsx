@@ -271,16 +271,16 @@ const sections = [
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
-          className="fixed inset-0 z-[100] bg-background flex overflow-hidden"
+          className="fixed inset-0 z-[100] bg-background flex flex-col md:flex-row overflow-hidden h-[100dvh] w-full"
         >
-          <aside className="w-[280px] bg-sidebar/80 backdrop-blur-xl border-r border-border flex flex-col pt-16 shrink-0 relative overflow-hidden">
+          <aside className="w-full md:w-[280px] bg-sidebar/80 backdrop-blur-xl border-b md:border-b-0 md:border-r border-border flex flex-col pt-[max(1rem,env(safe-area-inset-top))] md:pt-16 shrink-0 relative overflow-hidden">
             <div className="absolute top-0 left-0 w-full h-1/2 bg-primary/5 blur-[120px] pointer-events-none" />
             
-            <div className="px-6 pb-20 overflow-y-auto no-scrollbar relative z-10 scroll-smooth">
-              <div className="space-y-6">
+            <div className="px-3 pb-3 md:px-6 md:pb-20 overflow-x-auto md:overflow-x-hidden md:overflow-y-auto no-scrollbar relative z-10 scroll-smooth">
+              <div className="flex items-center gap-2 w-max md:w-auto md:block md:space-y-6">
                 {(['USER SETTINGS', 'APP SETTINGS']).map(category => (
-                  <div key={category} className="space-y-2">
-                    <h4 className="px-4 mb-4 text-[10px] font-black text-[#8E9297] uppercase tracking-[0.2em] opacity-30">
+                  <div key={category} className="flex items-center gap-2 shrink-0 md:block md:space-y-2">
+                    <h4 className="hidden md:block px-4 mb-4 text-[10px] font-black text-[#8E9297] uppercase tracking-[0.2em] opacity-30">
                       {category}
                     </h4>
                     {sections.filter(s => s.category === category || (!s.category && category === 'USER SETTINGS' && s.id !== 'logout')).map((section) => (
@@ -293,7 +293,7 @@ const sections = [
                           else setActiveSection(section.id);
                         }}
                         className={cn(
-                          "w-full flex items-center gap-3.5 px-3.5 py-2.5 rounded-xl transition-all duration-300 group relative overflow-hidden",
+                          "w-auto md:w-full whitespace-nowrap min-h-[44px] flex items-center gap-3.5 px-3.5 py-2.5 rounded-xl transition-all duration-300 group relative overflow-hidden",
                           activeSection === section.id 
                             ? "bg-primary/10 text-primary shadow-[inset_0_0_20px_rgba(113,72,235,0.05)]" 
                             : section.danger 
@@ -321,14 +321,14 @@ const sections = [
                   </div>
                 ))}
 
-                <div className="pt-4 border-t border-border">
+                <div className="flex items-center shrink-0 md:block md:pt-4 md:border-t border-border">
                   {sections.filter(s => s.id === 'logout').map(section => (
                     <AlertDialog key={section.id}>
                       <AlertDialogTrigger asChild>
                         <motion.button
                           whileHover={{ x: 4 }}
                           whileTap={{ scale: 0.97 }}
-                          className="w-full flex items-center gap-3.5 px-3.5 py-2.5 rounded-xl text-red-400/70 hover:bg-red-500/10 hover:text-red-400 transition-all duration-300 group"
+                          className="w-auto md:w-full whitespace-nowrap min-h-[44px] flex items-center gap-3.5 px-3.5 py-2.5 rounded-xl text-red-400/70 hover:bg-red-500/10 hover:text-red-400 transition-all duration-300 group"
                         >
                           <LogOut className="w-[18px] h-[18px] transition-transform group-hover:scale-110" />
                           <span className="text-[13.5px] font-bold tracking-tight">Log Out</span>
@@ -355,26 +355,26 @@ const sections = [
             </div>
           </aside>
 
-          <main className="flex-1 bg-card relative flex flex-col">
+          <main className="flex-1 min-w-0 min-h-0 w-full bg-card relative flex flex-col">
             <motion.button 
               whileTap={mechTap}
               onClick={() => onOpenChange(false)}
-              className="absolute right-12 top-16 flex flex-col items-center gap-2 z-50 group"
+              aria-label="Close settings" className="absolute right-3 top-3 md:right-12 md:top-16 min-w-[44px] min-h-[44px] flex flex-col items-center justify-center gap-2 z-50 group"
             >
               <div className="w-10 h-10 rounded-full border border-border flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-foreground/[0.03] hover:border-border/60 transition-all">
                 <X className="w-5 h-5 group-hover:rotate-90 transition-transform duration-500" />
               </div>
-              <span className="text-[10px] font-black text-muted-foreground uppercase tracking-[0.3em] opacity-30 group-hover:opacity-100 transition-opacity">ESC</span>
+              <span className="hidden md:block text-[10px] font-black text-muted-foreground uppercase tracking-[0.3em] opacity-30 group-hover:opacity-100 transition-opacity">ESC</span>
             </motion.button>
 
-            <div className="flex-1 overflow-y-auto custom-scrollbar overflow-x-hidden relative">
-              <div className="sticky top-0 z-40 px-12 pt-16 pb-4 bg-card/90 backdrop-blur-md flex items-center gap-2 text-[11px] font-black uppercase tracking-[0.2em] text-muted-foreground">
+            <div className="flex-1 min-h-0 min-w-0 overflow-y-auto custom-scrollbar overflow-x-hidden relative">
+              <div className="sticky top-0 z-40 px-4 pr-16 pt-4 md:px-12 md:pt-16 pb-4 bg-card/90 backdrop-blur-md flex items-center gap-2 text-[11px] font-black uppercase tracking-[0.2em] text-muted-foreground">
                 <span className="opacity-40">Settings</span>
                 <ChevronRight className="w-3 h-3 opacity-20" />
                 <span className="text-foreground">{sections.find(s => s.id === activeSection)?.label}</span>
               </div>
 
-              <div className="max-w-[740px] px-12 py-6 pb-32 space-y-10">
+              <div className="w-full min-w-0 max-w-[740px] px-4 md:px-12 py-6 pb-[max(6rem,env(safe-area-inset-bottom))] md:pb-32 space-y-10">
                 <AnimatePresence mode="wait">
                   <motion.div
                     key={activeSection}
@@ -382,7 +382,7 @@ const sections = [
                     animate={{ opacity: 1, scale: 1, filter: 'blur(0px)' }}
                     exit={{ opacity: 0, scale: 1.005, filter: 'blur(4px)' }}
                     transition={{ duration: 0.25, ease: [0.23, 1, 0.32, 1] }}
-                    className="w-full"
+                    className="w-full min-w-0"
                   >
                     {activeSection === 'my_account' && (
                       <motion.div 
@@ -407,8 +407,8 @@ const sections = [
                                 </motion.div>
                              </div>
                              
-                             <div className="relative px-6 pb-6 mt-[-45px] z-20">
-                               <div className="flex items-end justify-between">
+                             <div className="relative px-4 sm:px-6 pb-6 mt-[-45px] z-20">
+                               <div className="flex flex-wrap items-end justify-between gap-3">
                                   <div className="relative group/avatar">
                                     <Avatar className="w-24 h-24 rounded-full ring-[8px] ring-background shadow-2xl relative overflow-hidden transition-all duration-300 group-hover/avatar:scale-105">
                                       <AvatarImage src={profile?.photoURL || undefined} className="object-cover" />
@@ -449,8 +449,8 @@ const sections = [
                                </div>
                              </div>
 
-                             <div className="mx-6 mb-6 p-5 rounded-2xl bg-background/40 border border-border space-y-6">
-                               <div className="flex justify-between items-center group/field">
+                             <div className="mx-4 sm:mx-6 mb-6 p-4 sm:p-5 rounded-2xl bg-background/40 border border-border space-y-6">
+                               <div className="flex flex-wrap justify-between items-center gap-3 min-w-0 group/field">
                                  <div className="space-y-1.5">
                                    <label className="text-[10px] font-black text-muted-foreground uppercase tracking-[0.1em]">Username</label>
                                    <p className="text-[15px] font-bold text-foreground/90 tracking-tight">{username || 'No username set'}</p>
@@ -464,7 +464,7 @@ const sections = [
                                    Edit
                                  </Button>
                                </div>
-                               <div className="flex justify-between items-center group/field border-t border-border pt-6">
+                               <div className="flex flex-wrap justify-between items-center gap-3 min-w-0 group/field border-t border-border pt-6">
                                    <div className="space-y-1.5">
                                      <label className="text-[10px] font-black text-muted-foreground uppercase tracking-[0.1em]">Email</label>
                                      <p className="text-[15px] font-bold text-foreground/90 tracking-tight">{user?.email}</p>
@@ -484,7 +484,7 @@ const sections = [
                              Security & Access
                              <div className="h-px flex-1 bg-gradient-to-r from-foreground/10 to-transparent ml-2" />
                            </h3>
-                           <div className="bg-secondary/20 p-6 rounded-2xl border border-border flex items-center justify-between group cursor-pointer hover:bg-secondary/30 transition-all hover:scale-[1.01] hover:shadow-xl shadow-black/10">
+                           <div className="bg-secondary/20 p-4 sm:p-6 rounded-2xl border border-border flex flex-col sm:flex-row sm:items-center justify-between gap-4 group cursor-pointer hover:bg-secondary/30 transition-all hover:scale-[1.01] hover:shadow-xl shadow-black/10">
                              <div className="flex items-center gap-5">
                                 <div className="w-12 h-12 rounded-2xl bg-orange-500/10 flex items-center justify-center text-orange-400 border border-orange-500/20 group-hover:scale-110 transition-transform">
                                    <ShieldAlert className="w-6 h-6" />
@@ -514,7 +514,7 @@ const sections = [
                           </header>
                         </motion.div>
                         
-                        <motion.div variants={itemVariants} className="bg-[#1C1D24] p-8 rounded-2xl border border-white/5 space-y-8 shadow-xl shadow-black/20">
+                        <motion.div variants={itemVariants} className="bg-[#1C1D24] p-4 sm:p-8 rounded-2xl border border-white/5 space-y-8 shadow-xl shadow-black/20">
                            <div className="grid gap-3">
                              <Label className="text-[#8E9297] uppercase text-[10px] font-black tracking-widest pl-1">Display Name</Label>
                              <Input 
@@ -581,14 +581,14 @@ const sections = [
                              />
                            </div>
 
-                           <motion.div variants={itemVariants} className="pt-6 flex justify-end gap-3">
+                           <motion.div variants={itemVariants} className="pt-6 flex flex-wrap justify-end gap-3">
                              <Button variant="ghost" onClick={loadProfile} className="text-[#8E9297] hover:text-white font-black uppercase tracking-[0.15em] text-[10px] h-11 px-6 rounded-xl">Discard Changes</Button>
                              <MotionButton 
                                onClick={handleSaveProfile} 
                                disabled={isSaving}
                                whileTap={mechTap}
                                className={cn(
-                                 "min-w-[160px] font-black px-10 h-11 rounded-xl shadow-[0_8px_20px_rgba(113,72,235,0.2)] flex items-center justify-center gap-2.5 transition-all hover:translate-y-[-2px] active:translate-y-0",
+                                 "min-w-[140px] sm:min-w-[160px] font-black px-6 sm:px-10 h-11 rounded-xl shadow-[0_8px_20px_rgba(113,72,235,0.2)] flex items-center justify-center gap-2.5 transition-all hover:translate-y-[-2px] active:translate-y-0",
                                  profileSuccess ? "bg-green-500 hover:bg-green-500 text-white shadow-green-500/20" : "bg-primary hover:bg-primary/90 text-white"
                                )}
                              >
@@ -614,14 +614,14 @@ const sections = [
                           </header>
                         </motion.div>
 
-                        <motion.div variants={itemVariants} className="space-y-6 bg-secondary/20 p-8 rounded-2xl border border-border shadow-xl shadow-black/20">
+                        <motion.div variants={itemVariants} className="space-y-6 bg-secondary/20 p-4 sm:p-8 rounded-2xl border border-border shadow-xl shadow-black/20">
                            {[
                              { id: 'micDefault', label: 'Microphone Default On', desc: 'Start in rooms with your mic active automatically.', icon: Volume2 },
                              { id: 'autoJoinVoice', label: 'Auto-join Voice', desc: 'Automatically connect to voice when entering a room.', icon: Check }
                            ].map((item, idx) => (
                              <div key={item.id} className="space-y-6">
                                {idx > 0 && <Separator className="bg-border/40" />}
-                               <div className="flex items-center justify-between group py-2">
+                               <div className="flex items-center justify-between gap-4 min-w-0 group py-2">
                                  <div className="flex items-center gap-5">
                                    <div className="w-10 h-10 rounded-xl bg-primary/5 border border-primary/10 flex items-center justify-center text-primary/60 group-hover:text-primary transition-all">
                                       <item.icon className="w-5 h-5" />
@@ -672,14 +672,14 @@ const sections = [
                           </header>
                         </motion.div>
 
-                        <motion.div variants={itemVariants} className="space-y-6 bg-secondary/20 p-8 rounded-2xl border border-border shadow-xl shadow-black/20">
+                        <motion.div variants={itemVariants} className="space-y-6 bg-secondary/20 p-4 sm:p-8 rounded-2xl border border-border shadow-xl shadow-black/20">
                            {[
                              { id: 'mentions', label: '@Room Mentions', desc: 'Get notified when someone pings the room.', icon: Bell },
                              { id: 'dmOnly', label: 'Direct Message Alerts', desc: 'Show desktop notifications for new messages.', icon: Sparkles }
                            ].map((item, idx) => (
                              <div key={item.id} className="space-y-6">
                                {idx > 0 && <Separator className="bg-border/40" />}
-                               <div className="flex items-center justify-between group py-2">
+                               <div className="flex items-center justify-between gap-4 min-w-0 group py-2">
                                  <div className="flex items-center gap-5">
                                    <div className="w-10 h-10 rounded-xl bg-primary/5 border border-primary/10 flex items-center justify-center text-primary/60 group-hover:text-primary transition-all">
                                       <item.icon className="w-5 h-5" />
@@ -730,14 +730,14 @@ const sections = [
                           </header>
                         </motion.div>
 
-                        <motion.div variants={itemVariants} className="space-y-6 bg-secondary/20 p-8 rounded-2xl border border-border shadow-xl shadow-black/20">
+                        <motion.div variants={itemVariants} className="space-y-6 bg-secondary/20 p-4 sm:p-8 rounded-2xl border border-border shadow-xl shadow-black/20">
                            {[
                              { id: 'anyoneMessage', label: 'Allow Messages from Anyone', desc: 'Let any study room member message you directly.', icon: Shield },
                              { id: 'anyoneInvite', label: 'Room Invite Permissions', desc: 'Allow others to invite you to private study sessions.', icon: User }
                            ].map((item, idx) => (
                              <div key={item.id} className="space-y-6">
                                {idx > 0 && <Separator className="bg-border/40" />}
-                               <div className="flex items-center justify-between group py-2">
+                               <div className="flex items-center justify-between gap-4 min-w-0 group py-2">
                                  <div className="flex items-center gap-5">
                                    <div className="w-10 h-10 rounded-xl bg-primary/5 border border-primary/10 flex items-center justify-center text-primary/60 group-hover:text-primary transition-all">
                                       <item.icon className="w-5 h-5" />
@@ -790,10 +790,10 @@ const sections = [
                           </header>
                         </motion.div>
 
-                        <motion.div variants={itemVariants} className="bg-secondary/20 p-8 rounded-2xl border border-border space-y-12 shadow-xl shadow-black/20">
+                        <motion.div variants={itemVariants} className="bg-secondary/20 p-4 sm:p-8 rounded-2xl border border-border space-y-12 shadow-xl shadow-black/20">
                              <div className="space-y-6">
                                <Label className="text-muted-foreground uppercase text-[10px] font-black tracking-[0.2em] mb-6 block opacity-40">Theme Hierarchy</Label>
-                               <div className="grid grid-cols-3 gap-5">
+                               <div className="grid grid-cols-1 sm:grid-cols-3 gap-5">
                                  {[
                                    { id: 'dark', label: 'Pro Dark', icon: Moon, color: 'bg-background border-border' },
                                    { id: 'light', label: 'Pro Light', icon: Sun, color: 'bg-white text-black border-black/5' },
@@ -868,7 +868,7 @@ const sections = [
 
                              <Separator className="bg-border/40" />
 
-                           <div className="flex items-center justify-between group pt-2">
+                           <div className="flex flex-wrap items-center justify-between gap-3 group pt-2">
                              <div className="space-y-1.5">
                                <Label className="text-[16px] font-black text-foreground group-hover:text-primary transition-colors cursor-pointer">Compact Mode</Label>
                                <p className="text-sm font-medium text-muted-foreground">Minimize spacing in the room view for higher information density.</p>
@@ -912,7 +912,7 @@ const sections = [
                           </header>
                         </motion.div>
                         
-                        <motion.div variants={itemVariants} className="bg-secondary/20 p-8 rounded-2xl border border-border space-y-8 shadow-xl shadow-black/20">
+                        <motion.div variants={itemVariants} className="bg-secondary/20 p-4 sm:p-8 rounded-2xl border border-border space-y-8 shadow-xl shadow-black/20">
                            <div className="space-y-4">
                              <Label className="text-muted-foreground uppercase text-[10px] font-black tracking-widest pl-1 block opacity-60">Input Device</Label>
                              <div className="relative group/select">
