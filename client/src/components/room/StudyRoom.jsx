@@ -143,8 +143,8 @@ function StudyRoomContent({ roomId, onLeave }) {
 
   const [leftWidth, setLeftWidth] = useState(240);
   const [rightWidth, setRightWidth] = useState(320);
-  const [isLeftSidebarCollapsed, setIsLeftSidebarCollapsed] = useState(false);
-  const [isRightSidebarCollapsed, setIsRightSidebarCollapsed] = useState(false);
+  const [isLeftSidebarCollapsed, setIsLeftSidebarCollapsed] = useState(() => typeof window !== 'undefined' && window.innerWidth < 1024);
+  const [isRightSidebarCollapsed, setIsRightSidebarCollapsed] = useState(() => typeof window !== 'undefined' && window.innerWidth < 1280);
 
   const roomRailRef = useRef(null);
   const leftSidebarScrollRef = useRef(null);
@@ -282,10 +282,10 @@ function StudyRoomContent({ roomId, onLeave }) {
   ];
 
   return (
-    <div className={`flex h-screen w-full font-sans text-white overflow-hidden bg-[#0A0B10] selection:bg-primary/30 transition-colors duration-500`}
+    <div className={`flex h-[100dvh] w-full max-w-full min-w-0 font-sans text-white overflow-hidden bg-[#0A0B10] selection:bg-primary/30 transition-colors duration-500`}
          style={{ colorScheme: activeTheme === 'light' ? 'light' : 'dark' }}>
       
-      <nav className="w-[72px] bg-[#0C0D12] flex flex-col items-center py-3 shrink-0 z-30 border-r border-white/[0.04]">
+      <nav aria-label="Rooms" className="w-14 sm:w-[72px] bg-[#0C0D12] flex flex-col items-center py-3 shrink-0 z-30 border-r border-white/[0.04]">
         <div 
           onClick={() => navigate('/')}
           className="w-12 h-12 rounded-[16px] bg-primary flex items-center justify-center shrink-0 mb-3 cursor-pointer shadow-[0_4px_20px_rgba(113,72,235,0.35)] hover:rounded-[12px] transition-all duration-200"
@@ -325,15 +325,21 @@ function StudyRoomContent({ roomId, onLeave }) {
         </div>
       </nav>
 
-      <aside 
-        style={{ width: isLeftSidebarCollapsed ? 0 : leftWidth }}
+      {!isLeftSidebarCollapsed && (
+        <button type="button" aria-label="Close channels sidebar" onClick={() => setIsLeftSidebarCollapsed(true)}
+          className="fixed inset-0 z-[35] bg-black/60 lg:hidden" />
+      )}
+      <aside
+        aria-label="Channels"
+        style={{ width: isLeftSidebarCollapsed ? 0 : `min(${leftWidth}px, 85vw)` }}
         className={cn(
-          "bg-[#0F1015] flex flex-col shrink-0 z-20 transition-[width] duration-300 relative overflow-hidden",
+          "bg-[#0F1015] flex flex-col shrink-0 transition-[width] duration-300 overflow-hidden",
+          "fixed inset-y-0 left-0 z-40 max-w-[85vw] shadow-2xl lg:static lg:z-20 lg:max-w-none lg:shadow-none",
           isLeftSidebarCollapsed ? "border-none" : "border-r border-white/[0.04]"
         )}
       >
-        <header className="h-[52px] px-4 flex items-center border-b border-white/[0.04] shrink-0">
-          <h2 className="text-[15px] font-extrabold text-white truncate max-w-[160px] tracking-tight">
+        <header className="min-h-[52px] px-4 py-2 flex items-center gap-2 border-b border-white/[0.04] shrink-0">
+          <h2 className="text-[15px] leading-snug font-extrabold text-white truncate flex-1 min-w-0 tracking-tight">
             {currentRoom?.name || 'Study Room'}
           </h2>
           <button 
@@ -351,7 +357,7 @@ function StudyRoomContent({ roomId, onLeave }) {
             return (
               <button
                 key={item.id}
-                onClick={() => setActiveTab(item.id)}
+                onClick={() => { setActiveTab(item.id); if (window.innerWidth < 1024) setIsLeftSidebarCollapsed(true); }}
                 className={cn(
                   "w-full flex items-center gap-2.5 px-3 py-[7px] rounded-md transition-all duration-150 group",
                   isActive 
@@ -415,7 +421,7 @@ function StudyRoomContent({ roomId, onLeave }) {
             return (
               <button
                 key={chan.id}
-                onClick={() => setActiveTab(chanId)}
+                onClick={() => { setActiveTab(chanId); if (window.innerWidth < 1024) setIsLeftSidebarCollapsed(true); }}
                 className={cn(
                   "w-full flex items-center gap-2.5 px-3 py-[7px] rounded-md transition-all duration-150 group",
                   isActive 
@@ -474,18 +480,18 @@ function StudyRoomContent({ roomId, onLeave }) {
       {!isLeftSidebarCollapsed && (
         <div
           onMouseDown={startResizingLeft}
-          className="w-[3px] hover:w-1.5 transition-all cursor-col-resize bg-transparent hover:bg-primary/30 z-50 h-full shrink-0"
+          className="hidden lg:block w-[3px] hover:w-1.5 transition-all cursor-col-resize bg-transparent hover:bg-primary/30 z-50 h-full shrink-0"
         />
       )}
 
       <main className="flex-1 flex flex-col min-w-0 bg-[#12131B] z-10 relative">
-        <header className="h-[52px] px-4 flex items-center justify-between shrink-0 border-b border-white/[0.04] bg-[#13141B]/80 backdrop-blur-xl z-10">
-          <div className="flex items-center gap-3">
+        <header className="min-h-[52px] px-3 sm:px-4 py-2 flex items-center justify-between gap-2 shrink-0 border-b border-white/[0.04] bg-[#13141B]/80 backdrop-blur-xl z-10">
+          <div className="flex items-center gap-2 sm:gap-3 min-w-0 flex-1">
             {isLeftSidebarCollapsed && (
               <button 
                 onClick={() => setIsLeftSidebarCollapsed(false)}
                 className="p-1.5 rounded-md bg-white/[0.04] hover:bg-primary/15 text-[#4A4D57] hover:text-primary transition-all duration-200"
-                title="Expand Sidebars"
+                title="Expand Sidebars" aria-label="Open channels sidebar" aria-expanded={!isLeftSidebarCollapsed}
               >
                 <PanelLeft className="w-4 h-4" />
               </button>
@@ -499,10 +505,10 @@ function StudyRoomContent({ roomId, onLeave }) {
             ) : (
               <Hash className="w-4 h-4 text-zinc-400" />
             )}
-            <h1 className="text-[13.5px] font-bold text-white leading-none tracking-tight">
+            <h1 className="text-[clamp(13px,3.8vw,15px)] font-bold text-white leading-tight tracking-tight min-w-0 break-words">
               {activeTab === 'chat' ? 'chat-channel' : activeTab === 'notes' ? 'collaborative-notes' : activeTab === 'voice' ? 'voice-lounge' : 'studybuddy-ai'}
             </h1>
-            <div className="h-4 w-px bg-white/[0.08] mx-1" />
+            <div className="hidden md:block h-4 w-px bg-white/[0.08] mx-1 shrink-0" />
             <p className="text-[12px] text-zinc-400 font-medium hidden md:block max-w-[320px] truncate">
               {activeTab === 'notes' 
                 ? 'Capture lecture notes, code snippets, and study takeaways' 
@@ -519,7 +525,7 @@ function StudyRoomContent({ roomId, onLeave }) {
                <button 
                  onClick={() => setIsRightSidebarCollapsed(false)}
                  className="p-1.5 rounded-md bg-white/[0.04] hover:bg-primary/15 text-[#4A4D57] hover:text-primary transition-all duration-200"
-                 title="Toggle Sidebar"
+                 title="Toggle Sidebar" aria-label="Open room intelligence panel" aria-expanded={!isRightSidebarCollapsed}
                >
                  <PanelRight className="w-4 h-4" />
                </button>
@@ -552,18 +558,24 @@ function StudyRoomContent({ roomId, onLeave }) {
       {!isRightSidebarCollapsed && (
         <div
           onMouseDown={startResizingRight}
-          className="w-[3px] hover:w-1.5 transition-all cursor-col-resize bg-transparent hover:bg-primary/30 z-50 h-full shrink-0"
+          className="hidden xl:block w-[3px] hover:w-1.5 transition-all cursor-col-resize bg-transparent hover:bg-primary/30 z-50 h-full shrink-0"
         />
       )}
 
-      <aside 
-        style={{ width: isRightSidebarCollapsed ? 0 : rightWidth }}
+      {!isRightSidebarCollapsed && (
+        <button type="button" aria-label="Close room intelligence panel" onClick={() => setIsRightSidebarCollapsed(true)}
+          className="fixed inset-0 z-[35] bg-black/60 xl:hidden" />
+      )}
+      <aside
+        aria-label="Room intelligence"
+        style={{ width: isRightSidebarCollapsed ? 0 : `min(${rightWidth}px, 88vw)` }}
         className={cn(
-          "bg-[#0F1015] flex flex-col shrink-0 transition-[width] duration-300 relative overflow-hidden",
+          "bg-[#0F1015] flex flex-col shrink-0 transition-[width] duration-300 overflow-hidden",
+          "fixed inset-y-0 right-0 z-40 max-w-[88vw] shadow-2xl xl:static xl:z-auto xl:max-w-none xl:shadow-none",
           isRightSidebarCollapsed ? "border-none" : "border-l border-white/[0.04]"
         )}
       >
-        <header className="h-[52px] px-4 flex items-center border-b border-white/[0.04] shrink-0">
+        <header className="min-h-[52px] px-4 py-2 flex items-center gap-2 border-b border-white/[0.04] shrink-0">
            <button 
              onClick={() => setIsRightSidebarCollapsed(true)}
              className="p-1.5 rounded-md hover:bg-white/[0.04] text-[#4A4D57] hover:text-white/70 transition-all duration-200 mr-2"
@@ -571,10 +583,10 @@ function StudyRoomContent({ roomId, onLeave }) {
            >
              <PanelRightClose className="w-4 h-4" />
            </button>
-           <h3 className="text-[11px] font-black text-[#4A4D57] uppercase tracking-[0.15em]">Room Intelligence</h3>
+           <h3 className="text-[11px] leading-snug font-black text-[#4A4D57] uppercase tracking-[0.15em] min-w-0 break-words">Room Intelligence</h3>
         </header>
 
-        <div ref={rightSidebarScrollRef} className="flex-1 overflow-y-auto custom-scrollbar px-4 py-5 space-y-6">
+        <div ref={rightSidebarScrollRef} className="flex-1 min-w-0 overflow-y-auto overflow-x-hidden custom-scrollbar px-4 py-5 space-y-6">
           <section>
             <div className="flex items-center justify-between mb-3">
               <h4 className="text-[11px] font-black text-[#4A4D57] uppercase tracking-[0.12em]">Members</h4>

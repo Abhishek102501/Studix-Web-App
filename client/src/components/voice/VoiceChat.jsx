@@ -257,15 +257,15 @@ export function VoiceChat({ roomId }) {
   const totalCount = 1 + peers.length;
 
   return (
-    <div className="flex flex-col h-full bg-[#09090b]">
+    <div className="flex flex-col h-full w-full min-w-0 bg-[#09090b]">
       {/* Controls bar */}
-      <div className="flex items-center justify-between px-4 py-2 border-b border-[#27272a]/30 bg-[#09090b]/40 backdrop-blur-md shrink-0 z-20">
+      <div className="flex flex-wrap items-center justify-between gap-2 px-3 sm:px-4 py-2 border-b border-[#27272a]/30 bg-[#09090b]/40 backdrop-blur-md shrink-0 z-20">
         <div className="flex items-center gap-2">
           <Radio className={cn('h-3.5 w-3.5', isSpeaking ? 'text-green-400' : 'text-muted-foreground/40')} />
           <span className="text-xs font-medium text-foreground">
             Spatial Voice <span className="text-muted-foreground">· {totalCount} connected</span>
           </span>
-          <span className="text-[10px] text-muted-foreground/40 ml-1">drag to move</span>
+          <span className="hidden sm:inline text-[10px] text-muted-foreground/40 ml-1">drag to move</span>
         </div>
         <div className="flex items-center gap-1.5">
           <Tip label={isMuted ? 'Unmute microphone' : 'Mute microphone'} side="bottom">
@@ -345,7 +345,7 @@ export function VoiceChat({ roomId }) {
           {peers.length === 0 && (
             <div className="absolute inset-0 flex flex-col items-center justify-center text-muted-foreground/30 gap-2 pointer-events-none">
               <Users className="h-7 w-7" />
-              <p className="text-xs">Waiting for others… drag your avatar to move</p>
+              <p className="text-xs px-4 text-center">Waiting for others… drag your avatar to move</p>
             </div>
           )}
         </div>

@@ -150,19 +150,19 @@ export function TaskChecklist({ roomId }) {
 
       {/* Add Task */}
       <form onSubmit={addTask} className="mb-3 px-1">
-        <div className="flex gap-2 relative">
+        <div className="flex gap-2 relative min-w-0">
           <Input
             value={newTaskText}
             onChange={(e) => setNewTaskText(e.target.value.slice(0, TASK_MAX_LENGTH))}
             placeholder="Add a new task..."
-            className="flex-1 bg-[#1A1A22] text-white border-0 focus:ring-1 focus:ring-[#7148EB] text-[13px] h-9 rounded-lg placeholder:text-[#6F7483]"
+            className="flex-1 min-w-0 bg-[#1A1A22] text-white border-0 focus:ring-1 focus:ring-[#7148EB] text-[13px] h-9 rounded-lg placeholder:text-[#6F7483]"
             disabled={isAdding}
             maxLength={TASK_MAX_LENGTH}
           />
           <Button
             type="submit"
             disabled={isAdding || !newTaskText.trim()}
-            className="bg-[#7148EB] hover:bg-[#6039CE] text-white px-2.5 h-9 rounded-lg transition-colors border-0"
+            className="shrink-0 min-w-11 bg-[#7148EB] hover:bg-[#6039CE] text-white px-2.5 h-11 sm:h-9 rounded-lg transition-colors border-0"
           >
             <Plus className="h-4 w-4" />
           </Button>
@@ -170,7 +170,7 @@ export function TaskChecklist({ roomId }) {
       </form>
 
       {/* Task List */}
-      <ScrollArea className="flex-1 w-full -mr-4 pr-4 custom-scrollbar">
+      <ScrollArea className="flex-1 w-full min-w-0 pr-1 custom-scrollbar">
         <div className="space-y-1">
           {loading ? (
             <>
@@ -219,7 +219,7 @@ export function TaskChecklist({ roomId }) {
                       variant="ghost"
                       size="icon"
                       onClick={() => deleteTask(task.id)}
-                      className="opacity-0 group-hover:opacity-100 text-[#F43F5E] hover:text-white hover:bg-[#F43F5E] w-7 h-7 transition-all -mr-1"
+                      className="opacity-100 lg:opacity-0 lg:group-hover:opacity-100 shrink-0 text-[#F43F5E] hover:text-white hover:bg-[#F43F5E] w-7 h-7 transition-all -mr-1"
                     >
                       <Trash2 className="h-3.5 w-3.5" />
                     </Button>

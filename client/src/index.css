@@ -742,8 +742,9 @@ button,a,input,select,textarea{touch-action:manipulation}
 @media (max-width:767px){
   button,[role="button"]{min-height:44px}
   input,select,textarea{font-size:16px !important;max-width:100%}
-  h1{font-size:clamp(1.75rem,8vw,2.5rem) !important;line-height:1.15 !important}
-  h2{font-size:clamp(1.25rem,5.5vw,1.75rem);line-height:1.25}
+  /* Headings keep component sizes: a global h1 clamp inflated small in-app
+     headers (e.g. voice-lounge in a 52px bar) and caused overlap/clipping. */
+  h1,h2,h3{overflow-wrap:anywhere}
   table{display:block;max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}
   pre,code{max-width:100%;overflow-x:auto;white-space:pre-wrap;word-break:break-word}
   /* TipTap / ProseMirror */
