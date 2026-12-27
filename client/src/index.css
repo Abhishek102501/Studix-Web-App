@@ -740,3 +740,8 @@ html, body, #root { max-width: 100%; overflow-x: hidden; }
   h1 { font-size: 1.75rem !important; line-height: 1.2 !important; }
   img, video { max-width: 100% !important; height: auto; }
 }
+
+@media (max-width: 640px) {
+  button { white-space: normal !important; }
+  .flex:has(> button) { flex-wrap: wrap !important; }
+}
