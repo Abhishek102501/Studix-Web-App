@@ -330,3 +330,88 @@ Studix follows a client-server architecture with additional cloud integrations.
 **Database Layer:** MongoDB stores application data, while Firebase Firestore supports cloud-based synchronization.
 
 **Real-Time
+
+**Real-Time Layer:** Socket.IO carries chat, presence and room events;
+Yjs synchronises collaborative notes; WebRTC handles peer-to-peer voice.
+
+---
+
+# ⚡ Getting Started
+
+## Prerequisites
+
+- Node.js 20+ and npm
+- MongoDB Atlas cluster (connection string)
+- Firebase project (Authentication + Firestore) and a service-account key
+- Optional: Upstash Redis (presence/caching), Supabase Storage (files),
+  Groq API key (AI Study Buddy)
+
+## Installation
+
+```bash
+git clone https://github.com/Abhishek102501/Studix-Web-App.git
+cd Studix-Web-App
+npm run install:all        # installs client + server dependencies
+```
+
+Create `server/.env` (never commit it):
+
+```bash
+PORT=5000
+NODE_ENV=development
+MONGO_URI=<your MongoDB Atlas connection string>
+CLIENT_ORIGIN=http://localhost:5173
+FIREBASE_PROJECT_ID=<your Firebase project id>
+GOOGLE_APPLICATION_CREDENTIALS=<path to service-account JSON>
+REDIS_ENABLED=false        # set true + REDIS_URL to enable presence cache
+GROQ_API_KEY=<optional, enables AI Study Buddy>
+```
+
+Create `client/.env`:
+
+```bash
+VITE_API_URL=http://localhost:5000
+VITE_SOCKET_URL=http://localhost:5000
+VITE_FIREBASE_API_KEY=<your Firebase web api key>
+VITE_FIREBASE_AUTH_DOMAIN=<project>.firebaseapp.com
+VITE_FIREBASE_PROJECT_ID=<your Firebase project id>
+VITE_FIREBASE_STORAGE_BUCKET=<project>.appspot.com
+VITE_FIREBASE_MESSAGING_SENDER_ID=<sender id>
+VITE_FIREBASE_APP_ID=<app id>
+```
+
+Run both tiers:
+
+```bash
+npm run dev                # client + server together
+# or separately: npm run dev:client / npm run dev:server
+```
+
+## 📡 API Reference
+
+REST routes are mounted under the Express server (`server/routes/`) and
+real-time events run over Socket.IO (`server/sockets/`). Authenticated
+requests carry a Firebase ID token, verified server-side with the
+Firebase Admin SDK.
+
+---
+
+# ⚠️ Status & Honest Limitations
+
+- Live demo runs on Render's free tier — first load after inactivity
+  can take ~30–60s (cold start). It is a portfolio deployment, not a
+  production SLA service.
+- Voice channels are peer-to-peer WebRTC; quality depends on both
+  peers' networks and there is no TURN relay configured by default.
+- AI Study Buddy requires a Groq API key; without one that feature is
+  unavailable while the rest of the app works.
+- Redis presence and Supabase file storage are optional integrations —
+  the app degrades gracefully without them, with reduced presence
+  accuracy / file features.
+
+# 👤 Author
+
+**Abhishek Dubey** — MCA '27, KIET Ghaziabad ·
+[Portfolio](https://chiku-portfolio-silk.vercel.app/) ·
+[GitHub](https://github.com/Abhishek102501) ·
+[LinkedIn](https://www.linkedin.com/in/abhishek-dubey-jd/)
